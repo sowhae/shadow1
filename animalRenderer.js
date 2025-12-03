@@ -8,34 +8,36 @@ class AnimalRenderer {
         this.animationFrames = {};
     }
 
-    // Draw bird puppet
+    // Draw bird puppet - optimized
     drawBird(x, y, color, scale = 1, animationState = {}) {
         const ctx = this.ctx;
-        const size = 80 * scale;
+        const size = 60 * scale;
 
         ctx.save();
         ctx.translate(x, y);
 
         // Wing flap animation
-        const wingAngle = animationState.flapping ? Math.sin(Date.now() / 100) * 0.3 : 0.2;
+        const wingAngle = animationState.flapping ? Math.sin(Date.now() / 100) * 0.3 : 0.15;
 
-        // Body (round)
-        ctx.fillStyle = color;
-        ctx.shadowBlur = 30;
+        // Minimal shadow for performance
+        ctx.shadowBlur = 10;
         ctx.shadowColor = color;
+        ctx.fillStyle = color;
+
+        // Body (round) - single draw
         ctx.beginPath();
-        ctx.arc(0, 0, size * 0.6, 0, Math.PI * 2);
+        ctx.arc(0, 0, size * 0.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Wings (triangular with animation)
-        ctx.fillStyle = color;
+        // Wings - simplified
+        ctx.shadowBlur = 0;
         // Left wing
         ctx.save();
         ctx.rotate(-wingAngle);
         ctx.beginPath();
-        ctx.moveTo(-size * 0.3, 0);
-        ctx.lineTo(-size * 1.2, -size * 0.4);
-        ctx.lineTo(-size * 0.8, size * 0.2);
+        ctx.moveTo(-size * 0.2, 0);
+        ctx.lineTo(-size * 0.8, -size * 0.3);
+        ctx.lineTo(-size * 0.6, size * 0.1);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
@@ -44,250 +46,179 @@ class AnimalRenderer {
         ctx.save();
         ctx.rotate(wingAngle);
         ctx.beginPath();
-        ctx.moveTo(size * 0.3, 0);
-        ctx.lineTo(size * 1.2, -size * 0.4);
-        ctx.lineTo(size * 0.8, size * 0.2);
+        ctx.moveTo(size * 0.2, 0);
+        ctx.lineTo(size * 0.8, -size * 0.3);
+        ctx.lineTo(size * 0.6, size * 0.1);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
 
         // Head
         ctx.beginPath();
-        ctx.arc(0, -size * 0.5, size * 0.4, 0, Math.PI * 2);
+        ctx.arc(0, -size * 0.4, size * 0.3, 0, Math.PI * 2);
         ctx.fill();
 
-        // Beak (pointed triangle)
-        ctx.fillStyle = this.adjustColor(color, 1.2);
+        // Beak - simpler
+        ctx.fillStyle = this.adjustColor(color, 1.3);
         ctx.beginPath();
-        ctx.moveTo(size * 0.3, -size * 0.5);
-        ctx.lineTo(size * 0.7, -size * 0.5);
-        ctx.lineTo(size * 0.5, -size * 0.3);
+        ctx.moveTo(size * 0.2, -size * 0.4);
+        ctx.lineTo(size * 0.5, -size * 0.35);
+        ctx.lineTo(size * 0.2, -size * 0.3);
         ctx.closePath();
         ctx.fill();
 
-        // Eyes
+        // Eyes - combined
         ctx.fillStyle = '#ffffff';
-        ctx.shadowBlur = 5;
         ctx.beginPath();
-        ctx.arc(-size * 0.15, -size * 0.55, size * 0.08, 0, Math.PI * 2);
-        ctx.arc(size * 0.15, -size * 0.55, size * 0.08, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Eye pupils
-        ctx.fillStyle = '#000000';
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(-size * 0.15, -size * 0.55, size * 0.04, 0, Math.PI * 2);
-        ctx.arc(size * 0.15, -size * 0.55, size * 0.04, 0, Math.PI * 2);
+        ctx.arc(-size * 0.1, -size * 0.45, size * 0.06, 0, Math.PI * 2);
+        ctx.arc(size * 0.1, -size * 0.45, size * 0.06, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
     }
 
-    // Draw dog puppet
+    // Draw dog puppet - optimized
     drawDog(x, y, color, scale = 1, animationState = {}) {
         const ctx = this.ctx;
-        const size = 90 * scale;
+        const size = 60 * scale;
 
         ctx.save();
         ctx.translate(x, y);
 
-        const tailWag = animationState.barking ? Math.sin(Date.now() / 80) * 0.4 : 0.1;
-
-        // Body (oval)
-        ctx.fillStyle = color;
-        ctx.shadowBlur = 30;
+        // Minimal shadow
+        ctx.shadowBlur = 10;
         ctx.shadowColor = color;
-        ctx.beginPath();
-        ctx.ellipse(0, size * 0.2, size * 0.7, size * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Head (circle)
-        ctx.beginPath();
-        ctx.arc(0, -size * 0.3, size * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Snout (rounded)
-        ctx.fillStyle = this.adjustColor(color, 0.8);
-        ctx.beginPath();
-        ctx.ellipse(0, -size * 0.1, size * 0.35, size * 0.25, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Ears (floppy triangles)
         ctx.fillStyle = color;
-        // Left ear
+
+        // Body - simplified circle
         ctx.beginPath();
-        ctx.moveTo(-size * 0.4, -size * 0.5);
-        ctx.lineTo(-size * 0.7, -size * 0.2);
-        ctx.lineTo(-size * 0.3, -size * 0.2);
-        ctx.closePath();
+        ctx.arc(0, size * 0.1, size * 0.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // Right ear
+        // Head
         ctx.beginPath();
-        ctx.moveTo(size * 0.4, -size * 0.5);
-        ctx.lineTo(size * 0.7, -size * 0.2);
-        ctx.lineTo(size * 0.3, -size * 0.2);
-        ctx.closePath();
+        ctx.arc(0, -size * 0.25, size * 0.35, 0, Math.PI * 2);
         ctx.fill();
 
-        // Eyes
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowBlur = 5;
-        ctx.beginPath();
-        ctx.arc(-size * 0.2, -size * 0.35, size * 0.1, 0, Math.PI * 2);
-        ctx.arc(size * 0.2, -size * 0.35, size * 0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Pupils
-        ctx.fillStyle = '#000000';
+        // Ears - simpler
         ctx.shadowBlur = 0;
         ctx.beginPath();
-        ctx.arc(-size * 0.2, -size * 0.35, size * 0.05, 0, Math.PI * 2);
-        ctx.arc(size * 0.2, -size * 0.35, size * 0.05, 0, Math.PI * 2);
+        ctx.moveTo(-size * 0.3, -size * 0.4);
+        ctx.lineTo(-size * 0.5, -size * 0.2);
+        ctx.lineTo(-size * 0.2, -size * 0.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(size * 0.3, -size * 0.4);
+        ctx.lineTo(size * 0.5, -size * 0.2);
+        ctx.lineTo(size * 0.2, -size * 0.2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyes - combined
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-size * 0.15, -size * 0.28, size * 0.07, 0, Math.PI * 2);
+        ctx.arc(size * 0.15, -size * 0.28, size * 0.07, 0, Math.PI * 2);
         ctx.fill();
 
         // Nose
         ctx.fillStyle = '#000000';
         ctx.beginPath();
-        ctx.arc(0, -size * 0.05, size * 0.08, 0, Math.PI * 2);
+        ctx.arc(0, -size * 0.12, size * 0.06, 0, Math.PI * 2);
         ctx.fill();
 
-        // Tail
+        // Tail - simpler
+        const tailWag = animationState.barking ? Math.sin(Date.now() / 80) * 0.3 : 0.1;
         ctx.strokeStyle = color;
-        ctx.lineWidth = size * 0.15;
+        ctx.lineWidth = size * 0.12;
         ctx.lineCap = 'round';
-        ctx.shadowBlur = 15;
-        ctx.shadowColor = color;
         ctx.save();
-        ctx.translate(size * 0.6, size * 0.3);
+        ctx.translate(size * 0.45, size * 0.2);
         ctx.rotate(tailWag);
         ctx.beginPath();
         ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(size * 0.2, -size * 0.3, size * 0.3, -size * 0.5);
+        ctx.lineTo(size * 0.25, -size * 0.3);
         ctx.stroke();
         ctx.restore();
-
-        // Mouth (if barking)
-        if (animationState.barking) {
-            ctx.fillStyle = '#000000';
-            ctx.beginPath();
-            ctx.arc(0, 0, size * 0.15, 0, Math.PI);
-            ctx.fill();
-        }
 
         ctx.restore();
     }
 
-    // Draw rabbit puppet
+    // Draw rabbit puppet - optimized
     drawRabbit(x, y, color, scale = 1, animationState = {}) {
         const ctx = this.ctx;
-        const size = 85 * scale;
+        const size = 60 * scale;
 
         ctx.save();
         ctx.translate(x, y);
 
-        const bounce = animationState.hopping ? Math.abs(Math.sin(Date.now() / 150)) * 15 : 0;
+        const bounce = animationState.hopping ? Math.abs(Math.sin(Date.now() / 150)) * 10 : 0;
         ctx.translate(0, -bounce);
 
-        // Body (round and fluffy)
-        ctx.fillStyle = color;
-        ctx.shadowBlur = 30;
+        // Minimal shadow
+        ctx.shadowBlur = 10;
         ctx.shadowColor = color;
+        ctx.fillStyle = color;
+
+        // Body
         ctx.beginPath();
-        ctx.arc(0, size * 0.2, size * 0.6, 0, Math.PI * 2);
+        ctx.arc(0, size * 0.15, size * 0.45, 0, Math.PI * 2);
         ctx.fill();
 
-        // Head (smaller circle)
+        // Head
         ctx.beginPath();
-        ctx.arc(0, -size * 0.3, size * 0.45, 0, Math.PI * 2);
+        ctx.arc(0, -size * 0.25, size * 0.35, 0, Math.PI * 2);
         ctx.fill();
 
-        // Ears (long ovals)
-        const earWiggle = animationState.hopping ? Math.sin(Date.now() / 100) * 0.1 : 0;
+        // Ears - simplified
+        ctx.shadowBlur = 0;
+        const earWiggle = animationState.hopping ? Math.sin(Date.now() / 100) * 0.08 : 0;
 
         // Left ear
         ctx.save();
-        ctx.translate(-size * 0.25, -size * 0.6);
-        ctx.rotate(-0.3 + earWiggle);
+        ctx.translate(-size * 0.18, -size * 0.5);
+        ctx.rotate(-0.2 + earWiggle);
         ctx.beginPath();
-        ctx.ellipse(0, 0, size * 0.15, size * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Inner ear
-        ctx.fillStyle = this.adjustColor(color, 0.7);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, size * 0.08, size * 0.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, size * 0.1, size * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
         // Right ear
-        ctx.fillStyle = color;
         ctx.save();
-        ctx.translate(size * 0.25, -size * 0.6);
-        ctx.rotate(0.3 - earWiggle);
+        ctx.translate(size * 0.18, -size * 0.5);
+        ctx.rotate(0.2 - earWiggle);
         ctx.beginPath();
-        ctx.ellipse(0, 0, size * 0.15, size * 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        // Inner ear
-        ctx.fillStyle = this.adjustColor(color, 0.7);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, size * 0.08, size * 0.35, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, size * 0.1, size * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        // Eyes
+        // Eyes - combined
         ctx.fillStyle = '#ffffff';
-        ctx.shadowBlur = 5;
         ctx.beginPath();
-        ctx.arc(-size * 0.18, -size * 0.32, size * 0.12, 0, Math.PI * 2);
-        ctx.arc(size * 0.18, -size * 0.32, size * 0.12, 0, Math.PI * 2);
+        ctx.arc(-size * 0.13, -size * 0.27, size * 0.08, 0, Math.PI * 2);
+        ctx.arc(size * 0.13, -size * 0.27, size * 0.08, 0, Math.PI * 2);
         ctx.fill();
 
-        // Pupils
-        ctx.fillStyle = '#000000';
-        ctx.shadowBlur = 0;
-        ctx.beginPath();
-        ctx.arc(-size * 0.18, -size * 0.32, size * 0.06, 0, Math.PI * 2);
-        ctx.arc(size * 0.18, -size * 0.32, size * 0.06, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Nose (pink triangle)
+        // Nose
         ctx.fillStyle = this.adjustColor(color, 1.3);
         ctx.beginPath();
-        ctx.moveTo(0, -size * 0.15);
-        ctx.lineTo(-size * 0.08, -size * 0.05);
-        ctx.lineTo(size * 0.08, -size * 0.05);
+        ctx.moveTo(0, -size * 0.12);
+        ctx.lineTo(-size * 0.05, -size * 0.05);
+        ctx.lineTo(size * 0.05, -size * 0.05);
         ctx.closePath();
         ctx.fill();
 
-        // Whiskers
-        ctx.strokeStyle = this.adjustColor(color, 1.5);
-        ctx.lineWidth = 2;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = color;
-        // Left whiskers
-        for (let i = 0; i < 3; i++) {
-            ctx.beginPath();
-            ctx.moveTo(-size * 0.1, -size * 0.1 + i * size * 0.05);
-            ctx.lineTo(-size * 0.5, -size * 0.15 + i * size * 0.05);
-            ctx.stroke();
-        }
-        // Right whiskers
-        for (let i = 0; i < 3; i++) {
-            ctx.beginPath();
-            ctx.moveTo(size * 0.1, -size * 0.1 + i * size * 0.05);
-            ctx.lineTo(size * 0.5, -size * 0.15 + i * size * 0.05);
-            ctx.stroke();
-        }
-
-        // Fluffy tail
-        if (!animationState.hopping) {
-            ctx.fillStyle = color;
-            ctx.shadowBlur = 20;
-            ctx.beginPath();
-            ctx.arc(size * 0.5, size * 0.4, size * 0.25, 0, Math.PI * 2);
-            ctx.fill();
-        }
+        // Whiskers - simplified, no loop
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.08, -size * 0.08);
+        ctx.lineTo(-size * 0.35, -size * 0.1);
+        ctx.moveTo(size * 0.08, -size * 0.08);
+        ctx.lineTo(size * 0.35, -size * 0.1);
+        ctx.stroke();
 
         ctx.restore();
     }

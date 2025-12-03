@@ -189,15 +189,9 @@ class BattleSystem {
         const now = Date.now();
         const deltaTime = (now - this.lastFrameTime) / 1000;
 
-        // Clear main canvas with gradient background
+        // Clear main canvas - simple solid color for performance
         this.ctx.fillStyle = '#0a0a0a';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-
-        // Draw grid only occasionally to reduce lag
-        if (this.frameSkip % 30 === 0) {
-            this.drawBackground();
-        }
-        this.frameSkip++;
 
         // Update and draw particle system
         this.particleSystem.update(deltaTime);

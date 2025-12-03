@@ -91,14 +91,14 @@ class ParticleSystem {
     constructor() {
         this.particles = [];
         this.effects = [];
-        this.maxParticles = 500; // Limit for performance
+        this.maxParticles = 150; // Drastically reduced for performance
     }
 
     // Wing-flare attack (bird ability)
     createWingFlare(x, y, color, strength) {
         if (this.particles.length >= this.maxParticles) return;
 
-        const particleCount = Math.floor(20 * strength); // Reduced from 30
+        const particleCount = Math.floor(8 * strength); // Reduced from 20
         const angleOffset = Math.random() * Math.PI * 2;
 
         for (let i = 0; i < particleCount; i++) {
@@ -106,17 +106,16 @@ class ParticleSystem {
 
             const angle = (i / particleCount) * Math.PI * 2 + angleOffset;
             const speed = 3 + Math.random() * 4;
-            const distance = 50 + Math.random() * 100;
 
             this.particles.push(new Particle(x, y, {
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                life: 1.0,
-                size: 3 + Math.random() * 3,
+                life: 0.8, // Shorter life
+                size: 4 + Math.random() * 2,
                 color: color,
-                decay: 0.015,
-                glow: 15,
-                type: 'star'
+                decay: 0.025, // Faster decay
+                glow: 5, // Reduced glow
+                type: 'circle' // Simpler shape
             }));
         }
 
@@ -135,7 +134,9 @@ class ParticleSystem {
 
     // Bark pulse (dog ability)
     createBarkPulse(x, y, color, strength) {
-        const ringCount = 3;
+        if (this.particles.length >= this.maxParticles) return;
+
+        const ringCount = 2; // Reduced from 3
 
         for (let i = 0; i < ringCount; i++) {
             setTimeout(() => {
@@ -146,25 +147,27 @@ class ParticleSystem {
                     radius: 0,
                     maxRadius: 200,
                     color: color,
-                    life: 1.0,
-                    speed: 5,
+                    life: 0.8, // Shorter
+                    speed: 6, // Faster
                     playerId: color
                 });
 
-                // Add sound wave particles
-                const particleCount = 20;
+                // Add sound wave particles - drastically reduced
+                const particleCount = 6; // Reduced from 20
                 for (let j = 0; j < particleCount; j++) {
+                    if (this.particles.length >= this.maxParticles) break;
+
                     const angle = (j / particleCount) * Math.PI * 2;
                     const speed = 2 + Math.random() * 2;
 
                     this.particles.push(new Particle(x, y, {
                         vx: Math.cos(angle) * speed,
                         vy: Math.sin(angle) * speed,
-                        life: 0.8,
-                        size: 4 + Math.random() * 2,
+                        life: 0.6,
+                        size: 5,
                         color: color,
-                        decay: 0.02,
-                        glow: 10,
+                        decay: 0.03,
+                        glow: 3,
                         type: 'circle'
                     }));
                 }
@@ -174,11 +177,12 @@ class ParticleSystem {
 
     // Ground ripple (rabbit ability)
     createGroundRipple(x, y, color, strength) {
-        const baseY = y + 100; // Ground level
-        const particleCount = Math.floor(40 * strength);
+        if (this.particles.length >= this.maxParticles) return;
 
-        // Create ripple waves
-        for (let i = 0; i < 5; i++) {
+        const baseY = y + 100; // Ground level
+
+        // Create ripple waves - reduced
+        for (let i = 0; i < 3; i++) { // Reduced from 5
             setTimeout(() => {
                 this.effects.push({
                     type: 'ground-wave',
@@ -187,22 +191,24 @@ class ParticleSystem {
                     width: 0,
                     maxWidth: 300,
                     color: color,
-                    life: 1.0,
+                    life: 0.7, // Shorter
                     playerId: color
                 });
 
-                // Dust particles
-                for (let j = 0; j < 10; j++) {
+                // Dust particles - drastically reduced
+                for (let j = 0; j < 4; j++) { // Reduced from 10
+                    if (this.particles.length >= this.maxParticles) break;
+
                     const offsetX = (Math.random() - 0.5) * 200;
                     this.particles.push(new Particle(x + offsetX, baseY, {
                         vx: (Math.random() - 0.5) * 2,
                         vy: -2 - Math.random() * 3,
-                        life: 0.8,
-                        size: 3 + Math.random() * 3,
+                        life: 0.6,
+                        size: 4,
                         color: color,
-                        decay: 0.015,
+                        decay: 0.025,
                         gravity: 0.1,
-                        glow: 8,
+                        glow: 3,
                         type: 'circle'
                     }));
                 }
@@ -212,11 +218,15 @@ class ParticleSystem {
 
     // Create explosion effect when effects collide
     createExplosion(x, y, color1, color2) {
-        const particleCount = 50;
+        if (this.particles.length >= this.maxParticles) return;
+
+        const particleCount = 12; // Drastically reduced from 50
 
         for (let i = 0; i < particleCount; i++) {
+            if (this.particles.length >= this.maxParticles) break;
+
             const angle = (i / particleCount) * Math.PI * 2;
-            const speed = 2 + Math.random() * 6;
+            const speed = 3 + Math.random() * 4;
 
             // Mix colors
             const useColor1 = Math.random() > 0.5;
@@ -225,24 +235,24 @@ class ParticleSystem {
             this.particles.push(new Particle(x, y, {
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                life: 1.2,
-                size: 4 + Math.random() * 4,
+                life: 0.6,
+                size: 6,
                 color: color,
-                decay: 0.02,
-                glow: 20,
-                type: Math.random() > 0.5 ? 'circle' : 'star'
+                decay: 0.035,
+                glow: 5,
+                type: 'circle'
             }));
         }
 
-        // Central flash
+        // Central flash - simpler
         this.effects.push({
             type: 'flash',
             x: x,
             y: y,
-            radius: 80,
+            radius: 60,
             color1: color1,
             color2: color2,
-            life: 1.0
+            life: 0.6
         });
     }
 
