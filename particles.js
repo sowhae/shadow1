@@ -91,14 +91,19 @@ class ParticleSystem {
     constructor() {
         this.particles = [];
         this.effects = [];
+        this.maxParticles = 500; // Limit for performance
     }
 
     // Wing-flare attack (bird ability)
     createWingFlare(x, y, color, strength) {
-        const particleCount = Math.floor(30 * strength);
+        if (this.particles.length >= this.maxParticles) return;
+
+        const particleCount = Math.floor(20 * strength); // Reduced from 30
         const angleOffset = Math.random() * Math.PI * 2;
 
         for (let i = 0; i < particleCount; i++) {
+            if (this.particles.length >= this.maxParticles) break;
+
             const angle = (i / particleCount) * Math.PI * 2 + angleOffset;
             const speed = 3 + Math.random() * 4;
             const distance = 50 + Math.random() * 100;

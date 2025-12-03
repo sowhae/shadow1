@@ -10,6 +10,14 @@ class Player {
         };
         this.maxCooldown = 2000; // 2 seconds in milliseconds
         this.lastAbilityTime = 0;
+
+        // Animation states
+        this.animationState = {
+            flapping: false,
+            barking: false,
+            hopping: false
+        };
+        this.animationEndTime = 0;
     }
 
     update(handData, deltaTime) {
@@ -22,6 +30,19 @@ class Player {
         if (this.cooldowns.primary > 0) {
             this.cooldowns.primary = Math.max(0, this.cooldowns.primary - deltaTime * 1000);
         }
+
+        // Update animation states
+        const now = Date.now();
+        if (now > this.animationEndTime) {
+            this.animationState.flapping = false;
+            this.animationState.barking = false;
+            this.animationState.hopping = false;
+        }
+    }
+
+    triggerAnimation(type, duration = 500) {
+        this.animationState[type] = true;
+        this.animationEndTime = Date.now() + duration;
     }
 
     canUseAbility() {
@@ -53,6 +74,7 @@ class BattleSystem {
         window.addEventListener('resize', () => this.resizeCanvases());
 
         this.particleSystem = new ParticleSystem();
+        this.animalRenderer = new AnimalRenderer(canvas, this.ctx);
         this.players = [
             new Player(0, '#00ffff'), // Cyan
             new Player(1, '#ff00ff')  // Magenta
@@ -68,6 +90,9 @@ class BattleSystem {
             rabbit: 'Ground Ripple',
             none: 'None'
         };
+
+        // Performance optimization
+        this.frameSkip = 0;
     }
 
     resizeCanvases() {
@@ -117,12 +142,15 @@ class BattleSystem {
         switch (handData.gesture.ability) {
             case 'wing-flare':
                 this.particleSystem.createWingFlare(x, y, player.color, strength);
+                player.triggerAnimation('flapping', 600);
                 break;
             case 'bark-pulse':
                 this.particleSystem.createBarkPulse(x, y, player.color, strength);
+                player.triggerAnimation('barking', 800);
                 break;
             case 'ground-ripple':
                 this.particleSystem.createGroundRipple(x, y, player.color, strength);
+                player.triggerAnimation('hopping', 700);
                 break;
         }
     }
@@ -158,14 +186,18 @@ class BattleSystem {
     gameLoop() {
         if (!this.running) return;
 
-        const deltaTime = (Date.now() - this.lastFrameTime) / 1000;
+        const now = Date.now();
+        const deltaTime = (now - this.lastFrameTime) / 1000;
 
-        // Clear main canvas
+        // Clear main canvas with gradient background
         this.ctx.fillStyle = '#0a0a0a';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-        // Draw subtle grid pattern
-        this.drawBackground();
+        // Draw grid only occasionally to reduce lag
+        if (this.frameSkip % 30 === 0) {
+            this.drawBackground();
+        }
+        this.frameSkip++;
 
         // Update and draw particle system
         this.particleSystem.update(deltaTime);
@@ -182,7 +214,7 @@ class BattleSystem {
             );
         });
 
-        // Draw hand silhouettes on main canvas
+        // Draw animals
         this.drawHandSilhouettes();
 
         requestAnimationFrame(() => this.gameLoop());
@@ -215,52 +247,18 @@ class BattleSystem {
         this.players.forEach(player => {
             if (!player.handData) return;
 
-            const landmarks = player.handData.landmarks;
+            const handData = player.handData;
+            const x = handData.position.x * this.canvas.width;
+            const y = handData.position.y * this.canvas.height;
 
-            this.ctx.save();
-
-            // Draw neon stroke outline
-            this.ctx.strokeStyle = player.color;
-            this.ctx.lineWidth = 3;
-            this.ctx.shadowBlur = 20;
-            this.ctx.shadowColor = player.color;
-            this.ctx.lineCap = 'round';
-            this.ctx.lineJoin = 'round';
-
-            // Draw connections between landmarks
-            const connections = this.getHandConnections();
-            connections.forEach(([start, end]) => {
-                const startPoint = landmarks[start];
-                const endPoint = landmarks[end];
-
-                this.ctx.beginPath();
-                this.ctx.moveTo(
-                    startPoint.x * this.canvas.width,
-                    startPoint.y * this.canvas.height
-                );
-                this.ctx.lineTo(
-                    endPoint.x * this.canvas.width,
-                    endPoint.y * this.canvas.height
-                );
-                this.ctx.stroke();
-            });
-
-            // Draw landmark points
-            this.ctx.fillStyle = player.color;
-            this.ctx.shadowBlur = 15;
-            landmarks.forEach(landmark => {
-                this.ctx.beginPath();
-                this.ctx.arc(
-                    landmark.x * this.canvas.width,
-                    landmark.y * this.canvas.height,
-                    5,
-                    0,
-                    Math.PI * 2
-                );
-                this.ctx.fill();
-            });
-
-            this.ctx.restore();
+            // Draw the animal puppet
+            this.animalRenderer.renderAnimal(
+                player.puppetType,
+                x,
+                y,
+                player.color,
+                player.animationState
+            );
         });
     }
 
