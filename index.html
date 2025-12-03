@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hand Gesture Puppet Battle</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Main battle canvas -->
+        <canvas id="battleCanvas"></canvas>
+
+        <!-- Overlay for hand detection and UI -->
+        <div class="overlay">
+            <canvas id="handOverlay"></canvas>
+
+            <!-- Player info panels -->
+            <div class="player-panel player-1">
+                <div class="puppet-type">Detecting...</div>
+                <div class="abilities">
+                    <div class="ability" data-ability="primary">
+                        <span class="ability-name">Primary</span>
+                        <div class="cooldown-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="player-panel player-2">
+                <div class="puppet-type">Detecting...</div>
+                <div class="abilities">
+                    <div class="ability" data-ability="primary">
+                        <span class="ability-name">Primary</span>
+                        <div class="cooldown-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden video element for webcam -->
+        <video id="webcam" autoplay playsinline style="display: none;"></video>
+    </div>
+
+    <script src="gestureRecognition.js"></script>
+    <script src="particles.js"></script>
+    <script src="battle.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
