@@ -7,7 +7,7 @@ class PuppetBattleApp {
     }
 
     async initialize() {
-        console.log('Initializing Puppet Battle System...');
+        console.log('🚀 Initializing Puppet Battle System...');
 
         try {
             // Get DOM elements
@@ -15,33 +15,102 @@ class PuppetBattleApp {
             const battleCanvas = document.getElementById('battleCanvas');
             const overlayCanvas = document.getElementById('handOverlay');
 
+            console.log('✓ DOM elements found');
+
+            // Show loading status
+            this.updateStatus('Requesting camera access...');
+
+            // Request camera access first
+            console.log('📷 Requesting camera access...');
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    width: 1280,
+                    height: 720
+                }
+            });
+            videoElement.srcObject = stream;
+            console.log('✓ Camera access granted');
+
+            this.updateStatus('Loading MediaPipe Hands...');
+
             // Initialize battle system
             this.battleSystem = new BattleSystem(battleCanvas, overlayCanvas);
+            console.log('✓ Battle system created');
 
             // Initialize gesture recognizer
             this.gestureRecognizer = new GestureRecognizer();
+            console.log('📡 Initializing MediaPipe...');
+
             await this.gestureRecognizer.initialize(
                 videoElement,
                 (recognizedHands) => this.onHandsDetected(recognizedHands)
             );
+            console.log('✓ MediaPipe initialized');
+
+            this.updateStatus('Ready! Show your hands!');
 
             // Start battle system
             this.battleSystem.start();
 
             this.initialized = true;
-            console.log('Puppet Battle System initialized successfully!');
+            console.log('✅ Puppet Battle System initialized successfully!');
 
             // Show instructions
             this.showInstructions();
 
+            // Hide status after 2 seconds
+            setTimeout(() => {
+                const status = document.getElementById('status');
+                if (status) status.style.opacity = '0';
+            }, 2000);
+
         } catch (error) {
-            console.error('Failed to initialize:', error);
-            this.showError(error.message);
+            console.error('❌ Failed to initialize:', error);
+            this.showError(error.message || 'Unknown error occurred');
         }
+    }
+
+    updateStatus(message) {
+        let status = document.getElementById('status');
+        if (!status) {
+            status = document.createElement('div');
+            status.id = 'status';
+            status.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: rgba(0, 0, 0, 0.9);
+                color: #00ffff;
+                padding: 30px 60px;
+                border-radius: 10px;
+                font-size: 24px;
+                font-family: monospace;
+                text-align: center;
+                z-index: 1000;
+                border: 2px solid #00ffff;
+                box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+                transition: opacity 0.5s;
+            `;
+            document.body.appendChild(status);
+        }
+        status.textContent = message;
+        status.style.opacity = '1';
+        console.log('📝 Status:', message);
     }
 
     onHandsDetected(recognizedHands) {
         if (!this.battleSystem) return;
+
+        // Debug logging every 60 frames (~1 second)
+        if (!this.frameCount) this.frameCount = 0;
+        this.frameCount++;
+        if (this.frameCount % 60 === 0) {
+            console.log(`👋 Detected ${recognizedHands.length} hand(s)`);
+            recognizedHands.forEach((hand, i) => {
+                console.log(`  Hand ${i + 1}: ${hand.puppetType}, Gesture: ${hand.gesture.type}`);
+            });
+        }
 
         // Update players with detected hands
         this.battleSystem.updatePlayers(recognizedHands);

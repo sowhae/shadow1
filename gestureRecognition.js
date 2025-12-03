@@ -18,21 +18,43 @@ class GestureRecognizer {
         this.videoElement = videoElement;
         this.onResultsCallback = onResults;
 
+        console.log('🔧 Configuring MediaPipe Hands...');
+
+        // Check if MediaPipe Hands is available
+        if (typeof Hands === 'undefined') {
+            throw new Error('MediaPipe Hands library not loaded. Check your internet connection.');
+        }
+
         // Initialize MediaPipe Hands
         this.hands = new Hands({
             locateFile: (file) => {
-                return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                const url = `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                console.log(`📥 Loading: ${file}`);
+                return url;
             }
         });
 
         this.hands.setOptions({
             maxNumHands: 2,
             modelComplexity: 1,
-            minDetectionConfidence: 0.7,
-            minTrackingConfidence: 0.7
+            minDetectionConfidence: 0.5,  // More lenient
+            minTrackingConfidence: 0.5    // More lenient
         });
 
+        console.log('✓ MediaPipe configured');
+
         this.hands.onResults((results) => this.processResults(results));
+
+        // Wait for video to be ready
+        if (videoElement.readyState < 2) {
+            console.log('⏳ Waiting for video to be ready...');
+            await new Promise((resolve) => {
+                videoElement.onloadedmetadata = resolve;
+            });
+        }
+
+        console.log('✓ Video ready');
+        console.log('🎥 Starting camera feed...');
 
         // Initialize camera
         this.camera = new Camera(videoElement, {
@@ -44,6 +66,7 @@ class GestureRecognizer {
         });
 
         await this.camera.start();
+        console.log('✓ Camera started');
     }
 
     processResults(results) {
@@ -80,30 +103,36 @@ class GestureRecognizer {
     // Classify hand shape into puppet types
     classifyPuppetType(landmarks) {
         const fingerStates = this.getFingerStates(landmarks);
-        const handShape = this.analyzeHandShape(landmarks);
+
+        // Count extended fingers
+        const extendedCount = Object.values(fingerStates).filter(v => v).length;
 
         // Bird: Thumb and index finger extended (beak shape)
-        if (fingerStates.thumb && fingerStates.index &&
-            !fingerStates.middle && !fingerStates.ring && !fingerStates.pinky) {
+        // More lenient - just need thumb and index, others can be flexible
+        if (fingerStates.thumb && fingerStates.index && extendedCount <= 3) {
             return 'bird';
         }
 
         // Rabbit: Index and middle finger extended (ear shape)
-        if (!fingerStates.thumb && fingerStates.index && fingerStates.middle &&
-            !fingerStates.ring && !fingerStates.pinky) {
+        // Peace sign / V-shape
+        if (fingerStates.index && fingerStates.middle && !fingerStates.ring && !fingerStates.pinky) {
             const separation = this.getFingerSeparation(landmarks, 8, 12);
-            if (separation > 0.15) { // Wide V-shape for ears
+            if (separation > 0.08) { // More lenient separation
                 return 'rabbit';
             }
         }
 
-        // Dog: Multiple fingers in specific arrangement
-        if (fingerStates.index && fingerStates.middle && fingerStates.ring &&
-            !fingerStates.pinky) {
+        // Dog: Three or more fingers extended
+        if (extendedCount >= 3 && fingerStates.index) {
             return 'dog';
         }
 
-        // Default to the most recent valid type or 'none'
+        // If all fingers extended, show as ready/open hand
+        if (extendedCount >= 4) {
+            return 'dog'; // Default to dog for open hand
+        }
+
+        // Default
         return 'none';
     }
 
@@ -111,7 +140,7 @@ class GestureRecognizer {
     detectGesture(landmarks, handedness) {
         const fingerStates = this.getFingerStates(landmarks);
 
-        // Beak-like pinch (bird attack)
+        // Beak-like pinch (bird attack) - more lenient
         if (this.isPinching(landmarks)) {
             return {
                 type: 'pinch',
@@ -120,7 +149,7 @@ class GestureRecognizer {
             };
         }
 
-        // Two-finger pose (dog bark pulse)
+        // Two-finger pose (dog bark pulse) - peace sign
         if (fingerStates.index && fingerStates.middle &&
             !fingerStates.ring && !fingerStates.pinky) {
             return {
@@ -130,13 +159,13 @@ class GestureRecognizer {
             };
         }
 
-        // Hop gesture (rabbit ground ripple) - detect upward motion
+        // Hop gesture (rabbit ground ripple) - detect upward motion OR just fist
         const velocity = this.calculateVelocity(landmarks, handedness);
-        if (velocity.y < -0.015 && this.isHandClosed(landmarks)) { // Negative y is upward
+        if (velocity.y < -0.01 || this.isHandClosed(landmarks)) { // More lenient - detect any fist
             return {
                 type: 'hop',
                 ability: 'ground-ripple',
-                strength: Math.min(Math.abs(velocity.y) * 50, 1.0)
+                strength: Math.min(Math.abs(velocity.y) * 50 + 0.5, 1.0)
             };
         }
 
@@ -196,7 +225,7 @@ class GestureRecognizer {
         const thumbTip = landmarks[4];
         const indexTip = landmarks[8];
         const distance = this.distance3D(thumbTip, indexTip);
-        return distance < 0.05; // Close proximity indicates pinch
+        return distance < 0.08; // More lenient proximity
     }
 
     // Helper: Get pinch strength
@@ -204,7 +233,7 @@ class GestureRecognizer {
         const thumbTip = landmarks[4];
         const indexTip = landmarks[8];
         const distance = this.distance3D(thumbTip, indexTip);
-        return Math.max(0, 1 - (distance / 0.05));
+        return Math.max(0, 1 - (distance / 0.08));
     }
 
     // Helper: Check if hand is closed (fist)
